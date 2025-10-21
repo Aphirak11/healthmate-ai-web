@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthMate AI</title>
+  <script type="module">
+    // --- ตั้งค่า Firebase ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "healthmate-ai.firebaseapp.com",
+      projectId: "healthmate-ai",
+      storageBucket: "healthmate-ai.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function saveEntry() {
+      const symptom = document.getElementById("symptom").value;
+      if (!symptom.trim()) return alert("กรุณากรอกอาการก่อนนะครับ ❤️");
+
+      await addDoc(collection(db, "entries"), {
+        symptom,
+        created: new Date().toISOString()
+      });
+
+      alert("✅ บันทึกอาการเรียบร้อยแล้ว!");
+      document.getElementById("symptom").value = "";
+      loadEntries();
+    }
+
+    async function loadEntries() {
+      const querySnapshot = await getDocs(collection(db, "entries"));
+      const list = document.getElementById("entries");
+      list.innerHTML = "";
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        const li = document.createElement("li");
+        li.textContent = `${data.symptom} — ${new Date(data.created).toLocaleString()}`;
+        list.appendChild(li);
+      });
+    }
+
+    window.onload = loadEntries;
+  </script>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 30px; background: #f7f9fc; color: #333; }
+    h1 { color: #0088cc; }
+    input { padding: 10px; width: 250px; }
+    button { padding: 10px 15px; margin-left: 5px; background: #0088cc; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #006fa6; }
+    ul { list-style: none; padding: 0; margin-top: 20px; }
+    li { background: white; margin: 5px auto; padding: 10px; border-radius: 6px; width: 300px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <h1>🧠 HealthMate AI</h1>
+  <p>บันทึกอาการสุขภาพของคุณทุกวัน เพื่อให้ AI วิเคราะห์แนวโน้มสุขภาพ</p>
+  <input id="symptom" placeholder="พิมพ์อาการของคุณ..." />
+  <button onclick="saveEntry()">บันทึก</button>
+
+  <ul id="entries"></ul>
+</body>
+</html>
